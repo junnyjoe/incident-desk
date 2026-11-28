@@ -25,9 +25,23 @@ if len(SECRET_KEY) < 50 or SECRET_KEY.startswith("django-insecure-"):
 ALLOWED_HOSTS = csv("DJANGO_ALLOWED_HOSTS")
 if any("*" in host for host in ALLOWED_HOSTS):
     raise ImproperlyConfigured("Use explicit hostnames, not wildcard allowed hosts.")
+
+# Support dynamic Vercel deployment URLs and canonical domains
+if ".vercel.app" not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(".vercel.app")
+
+vercel_url = os.getenv("VERCEL_URL")
+if vercel_url and vercel_url not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(vercel_url)
+
 CSRF_TRUSTED_ORIGINS = csv("DJANGO_CSRF_TRUSTED_ORIGINS")
 if any(not origin.startswith("https://") or "*" in origin for origin in CSRF_TRUSTED_ORIGINS):
     raise ImproperlyConfigured("Use explicit HTTPS CSRF trusted origins.")
+
+if vercel_url:
+    dynamic_origin = f"https://{vercel_url}"
+    if dynamic_origin not in CSRF_TRUSTED_ORIGINS:
+        CSRF_TRUSTED_ORIGINS.append(dynamic_origin)
 url = required("DATABASE_URL")
 if not url.startswith(("postgres://", "postgresql://")):
     raise ImproperlyConfigured("Production requires PostgreSQL, not a local database file.")
