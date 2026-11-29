@@ -112,3 +112,25 @@
   .page-shell{padding:0;max-width:none}
   .card{border:0;box-shadow:none}
 }
+
+/* === Real CV Portrait, Live Search & Extra Polish === */
+.cv-portrait{width:112px;height:140px;object-fit:cover;object-position:center top;border-radius:16px;border:2px solid var(--line);flex-shrink:0;background:var(--paper)}
+.cv-status-pill{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:650;padding:5px 12px;border-radius:999px;background:#eaf0df;color:#274c3c;margin-bottom:12px}
+:root[data-theme="dark"] .cv-status-pill{background:#1e3630;color:#cae866}
+.status-dot{width:8px;height:8px;border-radius:50%;background:#5fa32b;display:inline-block}
+.cv-role-subtitle{font-size:15px;font-weight:650;color:var(--ink);margin:-6px 0 12px}
+.cv-print-link{text-align:center;font-size:12px}
+.cv-col{display:flex;flex-direction:column;gap:28px}
+.cv-org{font-size:13px;font-weight:600;margin:0}
+.date-badge{font-size:11px;font-weight:650;padding:4px 10px;border-radius:999px;background:var(--paper);border:1px solid var(--line);white-space:nowrap;color:var(--muted)}
+.engagement-note{margin-top:14px;line-height:1.7}
+.cert-list{margin:8px 0 0;padding-left:18px;font-size:13px;line-height:1.7}
+.cert-list li{margin-bottom:6px}
+.cv-search-bar{padding:20px 28px}
+.cv-search-label{display:block;margin-bottom:10px}
+.cv-search-controls{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.cv-search-controls input{flex:1;min-width:260px;min-height:42px}
+.sub-filter-bar{margin-top:4px;margin-bottom:16px}
+@media print{
+  .cv-search-bar{display:none!important}
+}

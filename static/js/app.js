@@ -37,16 +37,30 @@
 
       skillItems.forEach(function (item) {
         const itemCat = item.getAttribute("data-category");
-        if (category === "all" || itemCat === category) {
-          item.hidden = false;
-        } else {
-          item.hidden = true;
-        }
+        item.hidden = !(category === "all" || itemCat === category);
       });
     });
   });
 
-  // 3. Animate skill bars using CSS classes (no inline style attribute)
+  // 3. Project category filter inside Projects tab
+  const projectFilterBtns = document.querySelectorAll("[data-project-filter]");
+  const projectCards = document.querySelectorAll(".project-card");
+  projectFilterBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      const cat = btn.getAttribute("data-project-filter");
+      projectFilterBtns.forEach(function (b) {
+        b.classList.remove("is-active");
+      });
+      btn.classList.add("is-active");
+
+      projectCards.forEach(function (card) {
+        const c = card.getAttribute("data-project-cat");
+        card.hidden = !(cat === "all" || c === cat);
+      });
+    });
+  });
+
+  // 4. Animate skill bars using CSS classes (no inline style attribute)
   const bars = document.querySelectorAll(".skill-bar");
   bars.forEach(function (bar) {
     const level = bar.getAttribute("data-level");
@@ -55,7 +69,7 @@
     }
   });
 
-  // 4. Interactive Tabs for Journey section
+  // 5. Interactive Tabs for Journey section
   const tabButtons = document.querySelectorAll("[data-tab-target]");
   const tabPanels = document.querySelectorAll(".tab-panel");
   tabButtons.forEach(function (btn) {
@@ -80,7 +94,7 @@
     });
   });
 
-  // 5. Accordion toggles on project items
+  // 6. Accordion toggles on timeline items
   const accordions = document.querySelectorAll(".accordion-toggle");
   accordions.forEach(function (btn) {
     btn.addEventListener("click", function () {
@@ -95,14 +109,14 @@
     });
   });
 
-  // 6. Copy email button
-  const copyBtn = document.getElementById("copy-email-btn");
-  if (copyBtn && navigator.clipboard) {
-    copyBtn.addEventListener("click", function () {
-      const value = copyBtn.getAttribute("data-copy");
-      if (!value) return;
+  // 7. Copy contact chips (email & phone)
+  const copyBtns = document.querySelectorAll(".cv-copy-btn");
+  copyBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      const value = btn.getAttribute("data-copy");
+      if (!value || !navigator.clipboard) return;
       navigator.clipboard.writeText(value).then(function () {
-        const hint = copyBtn.querySelector(".copy-hint");
+        const hint = btn.querySelector(".copy-hint");
         if (hint) {
           hint.textContent = "(copié ✓)";
           setTimeout(function () {
@@ -111,9 +125,62 @@
         }
       });
     });
+  });
+
+  // 8. Live keyword search across CV items (auto-reveals matching tabs & accordions)
+  const searchInput = document.getElementById("cv-live-search");
+  const searchCount = document.getElementById("cv-search-count");
+  const searchableItems = document.querySelectorAll(".searchable-item");
+  if (searchInput) {
+    searchInput.addEventListener("input", function () {
+      const query = searchInput.value.trim().toLowerCase();
+      if (!query) {
+        searchableItems.forEach(function (el) {
+          el.hidden = false;
+        });
+        // Restore active tab only
+        const activeTabBtn = document.querySelector(".tab-btn.is-active");
+        const activeTarget = activeTabBtn ? activeTabBtn.getAttribute("data-tab-target") : "panel-exp";
+        tabPanels.forEach(function (panel) {
+          panel.hidden = panel.id !== activeTarget;
+        });
+        if (searchCount) searchCount.textContent = "Tout le parcours affiché";
+        return;
+      }
+
+      // Show all panels when searching so matches across experiences/projects/certs appear
+      tabPanels.forEach(function (panel) {
+        if (panel.id !== "panel-security") {
+          panel.hidden = false;
+        }
+      });
+
+      let matches = 0;
+      searchableItems.forEach(function (el) {
+        const text = (el.textContent || "").toLowerCase();
+        const hit = text.indexOf(query) !== -1;
+        el.hidden = !hit;
+        if (hit) {
+          matches += 1;
+          const body = el.querySelector(".accordion-body");
+          const btn = el.querySelector(".accordion-toggle");
+          if (body && body.classList.contains("is-collapsed")) {
+            body.classList.remove("is-collapsed");
+            if (btn) {
+              btn.setAttribute("aria-expanded", "true");
+              btn.textContent = "Masquer";
+            }
+          }
+        }
+      });
+
+      if (searchCount) {
+        searchCount.textContent = matches + (matches > 1 ? " éléments trouvés" : " élément trouvé");
+      }
+    });
   }
 
-  // 7. Print / Export PDF button
+  // 9. Print / Export PDF button
   const printBtn = document.getElementById("print-cv-btn");
   if (printBtn) {
     printBtn.addEventListener("click", function () {

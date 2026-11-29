@@ -1,203 +1,389 @@
-{% extends 'base.html' %}{% block title %}Junior Joseph Olivier Ndori · CV &amp; Incident Desk{% endblock %}
+{% extends 'base.html' %}{% load static %}{% block title %}N’DORI Junior Joseph Olivier · CV &amp; Incident Desk{% endblock %}
 {% block content %}
 <div class="cv-page">
-  <!-- Hero Section -->
+  <!-- Hero Section with Portrait -->
   <section class="cv-hero card">
     <div class="cv-hero-main">
-      <div class="cv-avatar" aria-hidden="true">JN</div>
+      <img class="cv-portrait" src="{% static 'img/profile.jpg' %}" alt="Portrait de N’DORI Junior Joseph Olivier" width="112" height="140">
       <div class="cv-hero-text">
-        <p class="eyebrow">CYBERSÉCURITÉ · DEVSECOPS · DÉVELOPPEMENT FULL-STACK</p>
-        <h1>Junior Joseph Olivier Ndori<span class="heading-dot">.</span></h1>
+        <div class="cv-status-pill">
+          <span class="status-dot" aria-hidden="true"></span>
+          À la recherche d’un stage de renforcement technique (Développement Logiciel / Full-Stack)
+        </div>
+        <h1>N’DORI Junior Joseph Olivier<span class="heading-dot">.</span></h1>
+        <p class="cv-role-subtitle">Étudiant en Licence 3 Informatique (Systèmes Informatiques &amp; Logiciels) · Développement Web, Logiciel &amp; IA</p>
         <p class="cv-tagline">
-          Étudiant &amp; développeur passionné par la sécurité applicative, l'architecture cloud et l'automatisation CI/CD.
-          Concepteur de la plateforme sécurisée <strong>Incident Desk</strong> déployée sur <code>ndorijunior.site</code>.
+          Fort de deux stages en développement web et support informatique (<strong>Ministère de la Défense</strong>, <strong>Ecobank</strong>).
+          Capable de concevoir des applications web complètes, d’intégrer des solutions d’IA générative / Deep Learning et de déployer des environnements cloud et conteneurisés sécurisés.
         </p>
         <div class="cv-meta-row">
-          <span class="cv-chip">📍 Côte d'Ivoire / Remote</span>
-          <button type="button" class="cv-chip cv-copy-btn" id="copy-email-btn" data-copy="juniorjosepholivierndori@gmail.com">
-            ✉️ juniorjosepholivierndori@gmail.com <span class="copy-hint">(copier)</span>
+          <span class="cv-chip">📍 Abidjan, Côte d’Ivoire</span>
+          <button type="button" class="cv-chip cv-copy-btn" data-copy="junnyjoe5@gmail.com">
+            ✉️ junnyjoe5@gmail.com <span class="copy-hint">(copier)</span>
           </button>
+          <button type="button" class="cv-chip cv-copy-btn" data-copy="+225 07 89 45 64 85">
+            📞 +225 07 89 45 64 85 <span class="copy-hint">(copier)</span>
+          </button>
+          <a class="cv-chip" href="https://www.linkedin.com/in/junior-joseph-olivier-n-dori-38558332a" target="_blank" rel="noopener noreferrer">in LinkedIn</a>
           <a class="cv-chip" href="https://github.com/junnyjoe" target="_blank" rel="noopener noreferrer">⌘ github.com/junnyjoe</a>
-          <a class="cv-chip" href="https://www.ndorijunior.site" target="_blank" rel="noopener noreferrer">🌐 ndorijunior.site</a>
         </div>
       </div>
     </div>
     <div class="cv-hero-actions">
-      <a class="button-primary" href="{% url 'incidents:list' %}">
-        {% if user.is_authenticated %}Accéder aux incidents →{% else %}Ouvrir Incident Desk →{% endif %}
+      <a class="button-primary" href="{% static 'files/CV_NDORI_Junior_Joseph_Olivier.pdf' %}" download>
+        ⬇ Télécharger le CV (PDF)
       </a>
-      <button type="button" class="button-secondary" id="print-cv-btn">🖨️ Imprimer / PDF</button>
+      <a class="button-secondary" href="{% url 'incidents:list' %}">
+        {% if user.is_authenticated %}Ouvrir mes incidents →{% else %}Espace Incident Desk →{% endif %}
+      </a>
+      <button type="button" class="button-quiet cv-print-link" id="print-cv-btn">🖨️ Version imprimable</button>
     </div>
   </section>
 
-  <!-- Interactive KPI / Highlights strip -->
-  <section class="cv-metrics" aria-label="Indicateurs clés">
+  <!-- Key Highlights -->
+  <section class="cv-metrics" aria-label="Points clés du profil">
     <article class="card cv-metric-card">
-      <span class="cv-metric-value">RBAC</span>
-      <span class="cv-metric-label">Principe du moindre privilège implémenté (Admin vs Utilisateur)</span>
+      <span class="cv-metric-value">02</span>
+      <span class="cv-metric-label">Stages en entreprise : <strong>Ministère de la Défense</strong> &amp; <strong>Ecobank CI</strong></span>
     </article>
     <article class="card cv-metric-card">
-      <span class="cv-metric-value">CI/CD</span>
-      <span class="cv-metric-label">Tests auto, SAST (Bandit/Ruff), Audit &amp; DAST (OWASP ZAP)</span>
+      <span class="cv-metric-value">07+</span>
+      <span class="cv-metric-label">Projets livrés en Web Full-Stack, IA Générative, Deep Learning &amp; Cloud</span>
     </article>
     <article class="card cv-metric-card">
-      <span class="cv-metric-value">Cloud</span>
-      <span class="cv-metric-label">Django + PostgreSQL Neon + Vercel + HTTPS personnalisé</span>
+      <span class="cv-metric-value">L3 SIL</span>
+      <span class="cv-metric-label">CERAP / Université Jésuite d’Abidjan · Systèmes Informatiques &amp; Logiciels</span>
     </article>
     <article class="card cv-metric-card">
-      <span class="cv-metric-value">100%</span>
-      <span class="cv-metric-label">CSP stricte, CSRF, sessions rotatives &amp; ORM sécurisé</span>
+      <span class="cv-metric-value">06+</span>
+      <span class="cv-metric-label">Certifications (Microsoft, Anthropic, Google/Coursera, ICDL) &amp; Security+ en cours</span>
     </article>
   </section>
 
-  <!-- Main Grid: Skills + Interactive Timeline -->
+  <!-- Interactive Live Keyword Search Bar -->
+  <section class="card cv-search-bar" aria-label="Recherche rapide dans le CV">
+    <label for="cv-live-search" class="eyebrow cv-search-label">EXPLORATEUR INTERACTIF DU CV</label>
+    <div class="cv-search-controls">
+      <input type="search" id="cv-live-search" placeholder="Rechercher une technologie, une entreprise ou un projet (ex : Django, Gemini, Ecobank, Kubernetes, TensorFlow, Security+)...">
+      <span id="cv-search-count" class="small muted">Tout le parcours affiché</span>
+    </div>
+  </section>
+
+  <!-- Main Two-Column Layout -->
   <div class="cv-grid">
-    <!-- Left Column: Interactive Skills Filter -->
-    <section class="card cv-section" aria-labelledby="skills-title">
-      <div class="cv-section-header">
-        <div>
-          <p class="eyebrow">COMPÉTENCES TECHNIQUES</p>
-          <h2 id="skills-title">Stack &amp; Maîtrise</h2>
+    <!-- Left Column: Skills + Education + Certifications + Languages -->
+    <div class="cv-col">
+      <section class="card cv-section" aria-labelledby="skills-title">
+        <div class="cv-section-header">
+          <p class="eyebrow">COMPÉTENCES INFORMATIQUES</p>
+          <h2 id="skills-title">Technologies &amp; Savoir-faire</h2>
         </div>
-      </div>
 
-      <div class="filter-bar" role="tablist" aria-label="Filtrer les compétences">
-        <button type="button" class="filter-pill is-active" data-skill-filter="all" role="tab" aria-selected="true">Toutes</button>
-        <button type="button" class="filter-pill" data-skill-filter="security" role="tab" aria-selected="false">Sécurité</button>
-        <button type="button" class="filter-pill" data-skill-filter="backend" role="tab" aria-selected="false">Backend &amp; Cloud</button>
-        <button type="button" class="filter-pill" data-skill-filter="frontend" role="tab" aria-selected="false">Frontend &amp; CI/CD</button>
-      </div>
+        <div class="filter-bar" role="tablist" aria-label="Filtrer par domaine">
+          <button type="button" class="filter-pill is-active" data-skill-filter="all" role="tab" aria-selected="true">Tous</button>
+          <button type="button" class="filter-pill" data-skill-filter="web" role="tab" aria-selected="false">Langages &amp; Web</button>
+          <button type="button" class="filter-pill" data-skill-filter="ai" role="tab" aria-selected="false">IA &amp; Data</button>
+          <button type="button" class="filter-pill" data-skill-filter="devops" role="tab" aria-selected="false">BDD, DevOps &amp; Sécurité</button>
+        </div>
 
-      <div class="skills-list" id="skills-list">
-        <div class="skill-item" data-category="security">
-          <div class="skill-head"><span>Sécurité Applicative (OWASP Top 10, CSP, CSRF, RBAC)</span><span class="skill-pct">90%</span></div>
-          <div class="skill-track"><div class="skill-bar" data-level="90"></div></div>
+        <div class="skills-list" id="skills-list">
+          <div class="skill-item searchable-item" data-category="web">
+            <div class="skill-head"><span>Langages : Python, JavaScript, PHP 8, Java, C++</span><span class="skill-pct">90%</span></div>
+            <div class="skill-track"><div class="skill-bar" data-level="90"></div></div>
+          </div>
+          <div class="skill-item searchable-item" data-category="web">
+            <div class="skill-head"><span>Web : Django, Spring Boot, React, Tailwind CSS, HTML5/CSS3, Streamlit, MVC</span><span class="skill-pct">90%</span></div>
+            <div class="skill-track"><div class="skill-bar" data-level="90"></div></div>
+          </div>
+          <div class="skill-item searchable-item" data-category="ai">
+            <div class="skill-head"><span>IA &amp; Data : TensorFlow/Keras, OpenCV, API Gemini (GenAI), Pydantic, Jupyter</span><span class="skill-pct">85%</span></div>
+            <div class="skill-track"><div class="skill-bar" data-level="85"></div></div>
+          </div>
+          <div class="skill-item searchable-item" data-category="devops">
+            <div class="skill-head"><span>Bases de données : PostgreSQL, Supabase, Neon, MySQL, Oracle, SQLite</span><span class="skill-pct">88%</span></div>
+            <div class="skill-track"><div class="skill-bar" data-level="88"></div></div>
+          </div>
+          <div class="skill-item searchable-item" data-category="devops">
+            <div class="skill-head"><span>DevOps &amp; Cloud : Docker, Kubernetes (Minikube), Linux Ubuntu, VirtualBox, Git, Vercel</span><span class="skill-pct">85%</span></div>
+            <div class="skill-track"><div class="skill-bar" data-level="85"></div></div>
+          </div>
+          <div class="skill-item searchable-item" data-category="devops">
+            <div class="skill-head"><span>Sécurité &amp; CI/CD : GitHub Actions, RBAC, CSP/CSRF, Bandit, Ruff, OWASP ZAP</span><span class="skill-pct">85%</span></div>
+            <div class="skill-track"><div class="skill-bar" data-level="85"></div></div>
+          </div>
+          <div class="skill-item searchable-item" data-category="web">
+            <div class="skill-head"><span>Outils &amp; API : VS Code, LaTeX, API GeniusPay, Google Analytics, Photoshop, Canva</span><span class="skill-pct">88%</span></div>
+            <div class="skill-track"><div class="skill-bar" data-level="88"></div></div>
+          </div>
         </div>
-        <div class="skill-item" data-category="security">
-          <div class="skill-head"><span>DevSecOps : Bandit, Ruff, pip-audit, Gitleaks, OWASP ZAP</span><span class="skill-pct">85%</span></div>
-          <div class="skill-track"><div class="skill-bar" data-level="85"></div></div>
-        </div>
-        <div class="skill-item" data-category="backend">
-          <div class="skill-head"><span>Python &amp; Django (ORM, Auth, Middleware, Migrations)</span><span class="skill-pct">90%</span></div>
-          <div class="skill-track"><div class="skill-bar" data-level="90"></div></div>
-        </div>
-        <div class="skill-item" data-category="backend">
-          <div class="skill-head"><span>PostgreSQL (Local &amp; Neon Serverless) / SQL</span><span class="skill-pct">85%</span></div>
-          <div class="skill-track"><div class="skill-bar" data-level="85"></div></div>
-        </div>
-        <div class="skill-item" data-category="backend">
-          <div class="skill-head"><span>Cloud &amp; DNS (Vercel, Docker, Namecheap, TLS/HTTPS)</span><span class="skill-pct">85%</span></div>
-          <div class="skill-track"><div class="skill-bar" data-level="85"></div></div>
-        </div>
-        <div class="skill-item" data-category="frontend">
-          <div class="skill-head"><span>HTML5, CSS3 Responsive &amp; JavaScript Vanilla (CSP-safe)</span><span class="skill-pct">85%</span></div>
-          <div class="skill-track"><div class="skill-bar" data-level="85"></div></div>
-        </div>
-        <div class="skill-item" data-category="frontend">
-          <div class="skill-head"><span>Git, GitHub &amp; Pipelines CI/CD (GitHub Actions)</span><span class="skill-pct">88%</span></div>
-          <div class="skill-track"><div class="skill-bar" data-level="88"></div></div>
-        </div>
-      </div>
+      </section>
 
-      <div class="cv-subblock">
-        <h3>Langues &amp; Qualités</h3>
-        <div class="tag-cloud">
-          <span class="tag">Français (Courant)</span>
-          <span class="tag">Anglais (Technique)</span>
-          <span class="tag">Rigueur sécurité</span>
-          <span class="tag">Résolution de problèmes</span>
-          <span class="tag">Travail collaboratif</span>
+      <section class="card cv-section" aria-labelledby="edu-title">
+        <div class="cv-section-header">
+          <p class="eyebrow">FORMATION ACADÉMIQUE</p>
+          <h2 id="edu-title">Diplômes &amp; Études</h2>
         </div>
-      </div>
-    </section>
+        <div class="edu-list">
+          <article class="timeline-item searchable-item">
+            <div class="timeline-head">
+              <div>
+                <h3>Licence 3 Informatique — Systèmes Informatiques et Logiciels</h3>
+                <p class="small muted">CERAP / Université Jésuite d’Abidjan (UJA), Côte d’Ivoire</p>
+              </div>
+              <span class="date-badge">2024 – en cours</span>
+            </div>
+          </article>
+          <article class="timeline-item searchable-item">
+            <div class="timeline-head">
+              <div>
+                <h3>Baccalauréat série A1</h3>
+                <p class="small muted">Collège Le Serment, Abidjan, Côte d’Ivoire</p>
+              </div>
+              <span class="date-badge">2023 – 2024</span>
+            </div>
+          </article>
+        </div>
 
-    <!-- Right Column: Interactive Tabs (Projects / Experience / Education) -->
+        <div class="cv-subblock">
+          <h3>Langues &amp; Engagements</h3>
+          <div class="tag-cloud">
+            <span class="tag">🇫🇷 Français : Courant</span>
+            <span class="tag">🇬🇧 Anglais : Intermédiaire</span>
+          </div>
+          <p class="small muted engagement-note">
+            <strong>Responsable des servants de messe</strong> — Paroisse Saint-Bernard d’Attoban (2022–2024) ·
+            <strong>Loisirs :</strong> sport, bénévolat et technologies numériques.
+          </p>
+        </div>
+      </section>
+    </div>
+
+    <!-- Right Column: Interactive Tabs (Experiences / Projects / Certifications / RBAC Matrix) -->
     <section class="card cv-section" aria-labelledby="journey-title">
       <div class="cv-section-header">
-        <div>
-          <p class="eyebrow">PARCOURS INTERACTIF</p>
-          <h2 id="journey-title">Projets, Expériences &amp; Formation</h2>
-        </div>
+        <p class="eyebrow">PARCOURS PROFESSIONNEL &amp; RÉALISATIONS</p>
+        <h2 id="journey-title">Expériences, Projets &amp; Certifications</h2>
       </div>
 
       <div class="tab-bar" role="tablist" aria-label="Sections du parcours">
-        <button type="button" class="tab-btn is-active" data-tab-target="panel-projects" role="tab" aria-selected="true">Projets Clés</button>
-        <button type="button" class="tab-btn" data-tab-target="panel-education" role="tab" aria-selected="false">Formation</button>
-        <button type="button" class="tab-btn" data-tab-target="panel-security" role="tab" aria-selected="false">Architecture Sécurité</button>
+        <button type="button" class="tab-btn is-active" data-tab-target="panel-exp" role="tab" aria-selected="true">Expériences (2)</button>
+        <button type="button" class="tab-btn" data-tab-target="panel-projects" role="tab" aria-selected="false">Projets Techniques (7)</button>
+        <button type="button" class="tab-btn" data-tab-target="panel-certs" role="tab" aria-selected="false">Certifications</button>
+        <button type="button" class="tab-btn" data-tab-target="panel-security" role="tab" aria-selected="false">Sécurité RBAC</button>
       </div>
 
-      <!-- Tab 1: Projects -->
-      <div id="panel-projects" class="tab-panel is-active" role="tabpanel">
-        <article class="timeline-item">
+      <!-- Tab 1: Professional Experience -->
+      <div id="panel-exp" class="tab-panel is-active" role="tabpanel">
+        <article class="timeline-item searchable-item">
           <div class="timeline-head">
             <div>
-              <h3>Incident Desk — Plateforme Sécurisée de Gestion d'Incidents</h3>
-              <p class="small muted">Projet Capstone Sécurité Applicative · 2026</p>
+              <h3>Stagiaire en développement et maintenance</h3>
+              <p class="cv-org">Ministère de la Défense, Côte d’Ivoire · <span class="muted">Mai – Septembre 2026</span></p>
             </div>
             <button type="button" class="accordion-toggle" aria-expanded="true">Masquer</button>
           </div>
           <div class="accordion-body">
             <ul>
-              <li>Développement backend <strong>Django</strong> + base de données <strong>PostgreSQL</strong> (local + cloud Neon).</li>
-              <li>Application du <strong>principe du moindre privilège (RBAC)</strong> : dissociation stricte Utilisateur simple vs Administrateur (suppression d'incident réservée aux admins, HTTP 403 sinon).</li>
-              <li>Déploiement continu sur <strong>Vercel</strong> avec domaine personnalisé HTTPS (<code>ndorijunior.site</code>) et pipeline <strong>CI/CD GitHub Actions</strong> intégrant tests, SAST (Bandit/Ruff), audit de dépendances et DAST (OWASP ZAP).</li>
+              <li>Conception et développement de l’application web <strong>CASOG</strong> dédiée à la gestion de la caisse des officiers.</li>
+              <li>Déploiement en production et maintenance évolutive et corrective de l’application.</li>
+              <li>Diagnostic et résolution d’incidents matériels et logiciels pour les utilisateurs.</li>
             </ul>
             <div class="tag-cloud">
-              <span class="tag">Django</span><span class="tag">PostgreSQL</span><span class="tag">Vercel</span><span class="tag">GitHub Actions</span><span class="tag">OWASP ZAP</span>
+              <span class="tag">Django</span><span class="tag">PostgreSQL</span><span class="tag">Supabase</span><span class="tag">HTML5 / CSS3 / JS</span>
             </div>
           </div>
         </article>
 
-        <article class="timeline-item">
+        <article class="timeline-item searchable-item">
           <div class="timeline-head">
             <div>
-              <h3>Durcissement &amp; Audit d'Applications Web (Lab SQLi &amp; XSS)</h3>
-              <p class="small muted">Sécurité Offensive &amp; Défensive · 2026</p>
+              <h3>Stagiaire en support informatique</h3>
+              <p class="cv-org">Ecobank Côte d’Ivoire · <span class="muted">Juin – Août 2025</span></p>
+            </div>
+            <button type="button" class="accordion-toggle" aria-expanded="true">Masquer</button>
+          </div>
+          <div class="accordion-body">
+            <ul>
+              <li>Automatisation de processus sur une application interne de gestion salariale.</li>
+              <li>Support technique interne auprès des collaborateurs et résolution d’incidents quotidiens.</li>
+              <li>Maintenance logicielle et suivi opérationnel des postes de travail.</li>
+            </ul>
+            <div class="tag-cloud">
+              <span class="tag">Spring Boot</span><span class="tag">PostgreSQL</span><span class="tag">HTML5 / CSS3 / JS</span><span class="tag">Support IT</span>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Tab 2: Technical Projects with Category Filter -->
+      <div id="panel-projects" class="tab-panel" role="tabpanel" hidden>
+        <div class="filter-bar sub-filter-bar" aria-label="Filtrer les projets">
+          <button type="button" class="filter-pill is-active" data-project-filter="all">Tous (7)</button>
+          <button type="button" class="filter-pill" data-project-filter="ai">IA &amp; Deep Learning</button>
+          <button type="button" class="filter-pill" data-project-filter="fullstack">Web &amp; Paiement</button>
+          <button type="button" class="filter-pill" data-project-filter="cloud">Cloud &amp; Sécurité</button>
+        </div>
+
+        <article class="timeline-item project-card searchable-item" data-project-cat="cloud">
+          <div class="timeline-head">
+            <div>
+              <h3>Incident Desk — Gestion Sécurisée d’Incidents &amp; DevSecOps</h3>
+              <p class="cv-org">Projet Sécurité Applicative · <span class="muted">Novembre 2026 · ndorijunior.site</span></p>
+            </div>
+            <button type="button" class="accordion-toggle" aria-expanded="true">Masquer</button>
+          </div>
+          <div class="accordion-body">
+            <ul>
+              <li>Application Django déployée sur Vercel + PostgreSQL Neon avec contrôle d’accès basé sur les rôles (principe du moindre privilège).</li>
+              <li>Pipeline CI/CD GitHub Actions intégrant SAST (Bandit, Ruff), audit CVE (pip-audit), Gitleaks et DAST (OWASP ZAP).</li>
+            </ul>
+            <div class="tag-cloud">
+              <span class="tag">Django</span><span class="tag">PostgreSQL / Neon</span><span class="tag">Vercel</span><span class="tag">GitHub Actions</span><span class="tag">OWASP ZAP</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="timeline-item project-card searchable-item" data-project-cat="ai">
+          <div class="timeline-head">
+            <div>
+              <h3>Application d’IA de veille technologique (Méthode TRACE)</h3>
+              <p class="cv-org">Projet personnel · <span class="muted">Oct. – Nov. 2026</span></p>
+            </div>
+            <button type="button" class="accordion-toggle" aria-expanded="true">Masquer</button>
+          </div>
+          <div class="accordion-body">
+            <ul>
+              <li>Conception d’un outil d’extraction structurée d’informations et de génération automatisée de rapports d’aide à la décision (méthode TRACE).</li>
+            </ul>
+            <div class="tag-cloud">
+              <span class="tag">Python</span><span class="tag">Streamlit</span><span class="tag">API Gemini (Google GenAI)</span><span class="tag">Pydantic</span><span class="tag">SQLite</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="timeline-item project-card searchable-item" data-project-cat="ai">
+          <div class="timeline-head">
+            <div>
+              <h3>Reconnaissance faciale des émotions (Deep Learning)</h3>
+              <p class="cv-org">Vision par ordinateur &amp; IA · <span class="muted">Oct. – Nov. 2026</span></p>
             </div>
             <button type="button" class="accordion-toggle" aria-expanded="false">Détails</button>
           </div>
           <div class="accordion-body is-collapsed">
             <ul>
-              <li>Identification et remédiation d'injections SQL via requêtes paramétrées et ORM Django.</li>
-              <li>Mise en place d'une Content Security Policy stricte (<code>script-src 'self'</code>), protection CSRF et cookies sécurisés <code>HttpOnly</code> / <code>SameSite</code>.</li>
+              <li>Entraînement et optimisation de réseaux de neurones sur les datasets <strong>FER2013</strong> et <strong>RAF-DB</strong> avec analyse des courbes de précision de validation.</li>
             </ul>
             <div class="tag-cloud">
-              <span class="tag">SQLi Prevention</span><span class="tag">CSP</span><span class="tag">Bandit</span><span class="tag">Pytest / Unittest</span>
+              <span class="tag">Python</span><span class="tag">TensorFlow / Keras</span><span class="tag">OpenCV</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="timeline-item project-card searchable-item" data-project-cat="fullstack">
+          <div class="timeline-head">
+            <div>
+              <h3>Festi Shoot — Plateforme de billetterie événementielle</h3>
+              <p class="cv-org">Projet freelance</p>
+            </div>
+            <button type="button" class="accordion-toggle" aria-expanded="false">Détails</button>
+          </div>
+          <div class="accordion-body is-collapsed">
+            <ul>
+              <li>Mise en place d’une plateforme de billetterie événementielle en ligne avec intégration de l’agrégateur de paiement <strong>GeniusPay</strong>.</li>
+            </ul>
+            <div class="tag-cloud">
+              <span class="tag">Django</span><span class="tag">PostgreSQL / Supabase</span><span class="tag">API GeniusPay</span><span class="tag">HTML5 / CSS3 / JS</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="timeline-item project-card searchable-item" data-project-cat="fullstack">
+          <div class="timeline-head">
+            <div>
+              <h3>Plateforme web — Éditions du CERAP</h3>
+              <p class="cv-org">Hackathon — Chef d’équipe · <span class="muted">Mai 2025</span></p>
+            </div>
+            <button type="button" class="accordion-toggle" aria-expanded="false">Détails</button>
+          </div>
+          <div class="accordion-body is-collapsed">
+            <ul>
+              <li>Direction d’une équipe de 4 personnes pour concevoir et livrer une plateforme web fonctionnelle en 5 jours (CERAP, Abidjan).</li>
+            </ul>
+            <div class="tag-cloud">
+              <span class="tag">PHP 8</span><span class="tag">Architecture MVC</span><span class="tag">Leadership d'équipe</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="timeline-item project-card searchable-item" data-project-cat="fullstack">
+          <div class="timeline-head">
+            <div>
+              <h3>Home Service — Marketplace de services à domicile</h3>
+              <p class="cv-org">Projet académique</p>
+            </div>
+            <button type="button" class="accordion-toggle" aria-expanded="false">Détails</button>
+          </div>
+          <div class="accordion-body is-collapsed">
+            <ul>
+              <li>Conception et développement des interfaces client, prestataire et administrateur (publication d’annonces, gestion des services et tests fonctionnels).</li>
+            </ul>
+            <div class="tag-cloud">
+              <span class="tag">Python</span><span class="tag">HTML5 / CSS3</span><span class="tag">JavaScript</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="timeline-item project-card searchable-item" data-project-cat="cloud">
+          <div class="timeline-head">
+            <div>
+              <h3>Environnement conteneurisé local &amp; Orchestration</h3>
+              <p class="cv-org">Cloud Computing</p>
+            </div>
+            <button type="button" class="accordion-toggle" aria-expanded="false">Détails</button>
+          </div>
+          <div class="accordion-body is-collapsed">
+            <ul>
+              <li>Déploiement et orchestration d’un cluster local sous Ubuntu 24.04.</li>
+            </ul>
+            <div class="tag-cloud">
+              <span class="tag">Docker</span><span class="tag">Kubernetes (Minikube)</span><span class="tag">VirtualBox</span><span class="tag">Ubuntu 24.04</span>
             </div>
           </div>
         </article>
       </div>
 
-      <!-- Tab 2: Education -->
-      <div id="panel-education" class="tab-panel" role="tabpanel" hidden>
-        <article class="timeline-item">
-          <div class="timeline-head">
-            <div>
-              <h3>Formation en Informatique &amp; Sécurité Applicative</h3>
-              <p class="small muted">2025 – 2026</p>
-            </div>
-          </div>
-          <p class="small">
-            Conception sécurisée d'applications web, modélisation des menaces (Threat Modeling), gestion des identités et des accès (IAM / Least Privilege), automatisation DevSecOps et déploiement cloud.
-          </p>
+      <!-- Tab 3: Certifications -->
+      <div id="panel-certs" class="tab-panel" role="tabpanel" hidden>
+        <article class="timeline-item searchable-item">
+          <h3>Cybersécurité (En cours)</h3>
+          <p class="small"><strong>CompTIA Security+</strong> — Formation certifiante en cours sur Coursera.</p>
         </article>
-        <article class="timeline-item">
-          <div class="timeline-head">
-            <div>
-              <h3>Auto-formation Cloud, Docker &amp; Bases de Données</h3>
-              <p class="small muted">2024 – 2026</p>
-            </div>
-          </div>
+        <article class="timeline-item searchable-item">
+          <h3>Intelligence Artificielle (Microsoft, MTN &amp; Anthropic)</h3>
+          <ul class="cert-list">
+            <li><strong>IA générative</strong> (N° <code>SKA1507893073020261447</code>) &amp; <strong>IA responsable</strong> (N° <code>SKA2589711073020261232</code>) — Microsoft Learn / MTN Skills Academy (30 juillet 2026).</li>
+            <li><strong>Claude 101</strong> (Certificate of Completion) — Anthropic (avril 2026).</li>
+          </ul>
+        </article>
+        <article class="timeline-item searchable-item">
+          <h3>Gestion de Projet &amp; Data Analytics (Google / Coursera)</h3>
+          <ul class="cert-list">
+            <li><strong>Foundations of Project Management</strong> &amp; <strong>Google Project Management</strong> — Google / Coursera (8 mai 2026) · <a class="text-link" href="https://coursera.org/verify/D6NSWKGJF0WZ" target="_blank" rel="noopener noreferrer">Vérifier le certificat ↗</a></li>
+            <li><strong>Google Analytics / Google Data Analytics</strong> — Coursera (2026).</li>
+          </ul>
+        </article>
+        <article class="timeline-item searchable-item">
+          <h3>Certifications Internationales ICDL</h3>
           <p class="small">
-            Administration PostgreSQL, conteneurisation Docker Compose, gestion DNS/TLS (Namecheap &amp; Vercel) et bonnes pratiques Git.
+            Informatique et services en ligne (21/09/2024) • Concepts fondamentaux Microsoft Office 2016 (31/01/2025) • Excel, PowerPoint et Word 2016 (01/02/2025).
           </p>
         </article>
       </div>
 
-      <!-- Tab 3: Security Architecture -->
+      <!-- Tab 4: RBAC Security Matrix -->
       <div id="panel-security" class="tab-panel" role="tabpanel" hidden>
         <div class="sec-matrix">
-          <h3>Matrice d'accès — Principe du moindre privilège</h3>
+          <h3>Matrice de contrôle d’accès — Incident Desk (Least Privilege)</h3>
           <table>
             <thead>
               <tr>
@@ -209,19 +395,19 @@
             </thead>
             <tbody>
               <tr>
-                <td>Consulter le CV (Accueil)</td>
+                <td>Consulter le CV interactif (Accueil)</td>
                 <td>✅ Oui</td>
                 <td>✅ Oui</td>
                 <td>✅ Oui</td>
               </tr>
               <tr>
-                <td>Créer / Voir ses propres incidents</td>
+                <td>Créer / Consulter ses propres incidents</td>
                 <td>❌ Non</td>
                 <td>✅ Oui</td>
                 <td>✅ Oui</td>
               </tr>
               <tr>
-                <td>Voir les incidents des autres</td>
+                <td>Voir les incidents des autres utilisateurs</td>
                 <td>❌ Non</td>
                 <td>❌ 404</td>
                 <td>✅ Oui</td>
@@ -233,7 +419,7 @@
                 <td>✅ Autorisé</td>
               </tr>
               <tr>
-                <td>Accéder à l'administration Django</td>
+                <td>Administration des comptes (/admin/)</td>
                 <td>❌ Non</td>
                 <td>❌ Refusé</td>
                 <td>✅ Autorisé</td>

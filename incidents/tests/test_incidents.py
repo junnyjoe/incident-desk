@@ -178,7 +178,8 @@ class RoleBasedAccessControlTests(TestCase):
     def test_home_cv_is_public_and_contains_navbar_login_form(self):
         response = self.client.get(reverse("incidents:home"))
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Junior Joseph Olivier Ndori")
+        self.assertContains(response, "Junior Joseph Olivier")
+        self.assertContains(response, "Ministère de la Défense")
         self.assertContains(response, 'class="nav-login-form"')
 
     def test_anonymous_cannot_delete_incident(self):
