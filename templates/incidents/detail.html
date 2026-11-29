@@ -1,3 +1,33 @@
 {% extends 'base.html' %}{% block title %}{{ incident.reference }} · Incident Desk{% endblock %}
-{% block content %}<a class="back-link" href="{% url 'incidents:list' %}">← My incidents</a><div class="detail-heading"><p class="eyebrow">{{ incident.reference }}</p><h1>{{ incident.title }}</h1></div>
-<div class="detail-layout"><article class="card detail-card"><h2>What happened</h2><div class="description-text">{{ incident.description }}</div></article><aside class="card metadata"><h2>Report details</h2><dl><dt>Reference</dt><dd class="reference">{{ incident.reference }}</dd><dt>Reported by</dt><dd>{{ incident.created_by.get_username }}</dd><dt>Created</dt><dd>{{ incident.created_at|date:'M j, Y' }}<br><span class="muted">{{ incident.created_at|date:'H:i' }} UTC</span></dd></dl><p class="small muted">This report is visible to its owner in the course application.</p></aside></div>{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'incidents:list' %}">← Back to incidents</a>
+<div class="detail-heading">
+  <p class="eyebrow">{{ incident.reference }}</p>
+  <h1>{{ incident.title }}</h1>
+</div>
+<div class="detail-layout">
+  <article class="card detail-card">
+    <h2>What happened</h2>
+    <div class="description-text">{{ incident.description }}</div>
+  </article>
+  <aside class="card metadata">
+    <h2>Report details</h2>
+    <dl>
+      <dt>Reference</dt>
+      <dd class="reference">{{ incident.reference }}</dd>
+      <dt>Reported by</dt>
+      <dd>{{ incident.created_by.get_username }}</dd>
+      <dt>Created</dt>
+      <dd>{{ incident.created_at|date:'M j, Y' }}<br><span class="muted">{{ incident.created_at|date:'H:i' }} UTC</span></dd>
+    </dl>
+    {% if is_admin %}
+      <div class="admin-action-box">
+        <p class="small muted">Administrator controls</p>
+        <a class="button-danger full-width" href="{% url 'incidents:delete' incident.pk %}">Delete incident</a>
+      </div>
+    {% else %}
+      <p class="small muted">This report is visible to its owner. Only administrators can delete incidents (Least Privilege).</p>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

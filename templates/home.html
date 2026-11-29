@@ -1,0 +1,248 @@
+{% extends 'base.html' %}{% block title %}Junior Joseph Olivier Ndori · CV &amp; Incident Desk{% endblock %}
+{% block content %}
+<div class="cv-page">
+  <!-- Hero Section -->
+  <section class="cv-hero card">
+    <div class="cv-hero-main">
+      <div class="cv-avatar" aria-hidden="true">JN</div>
+      <div class="cv-hero-text">
+        <p class="eyebrow">CYBERSÉCURITÉ · DEVSECOPS · DÉVELOPPEMENT FULL-STACK</p>
+        <h1>Junior Joseph Olivier Ndori<span class="heading-dot">.</span></h1>
+        <p class="cv-tagline">
+          Étudiant &amp; développeur passionné par la sécurité applicative, l'architecture cloud et l'automatisation CI/CD.
+          Concepteur de la plateforme sécurisée <strong>Incident Desk</strong> déployée sur <code>ndorijunior.site</code>.
+        </p>
+        <div class="cv-meta-row">
+          <span class="cv-chip">📍 Côte d'Ivoire / Remote</span>
+          <button type="button" class="cv-chip cv-copy-btn" id="copy-email-btn" data-copy="juniorjosepholivierndori@gmail.com">
+            ✉️ juniorjosepholivierndori@gmail.com <span class="copy-hint">(copier)</span>
+          </button>
+          <a class="cv-chip" href="https://github.com/junnyjoe" target="_blank" rel="noopener noreferrer">⌘ github.com/junnyjoe</a>
+          <a class="cv-chip" href="https://www.ndorijunior.site" target="_blank" rel="noopener noreferrer">🌐 ndorijunior.site</a>
+        </div>
+      </div>
+    </div>
+    <div class="cv-hero-actions">
+      <a class="button-primary" href="{% url 'incidents:list' %}">
+        {% if user.is_authenticated %}Accéder aux incidents →{% else %}Ouvrir Incident Desk →{% endif %}
+      </a>
+      <button type="button" class="button-secondary" id="print-cv-btn">🖨️ Imprimer / PDF</button>
+    </div>
+  </section>
+
+  <!-- Interactive KPI / Highlights strip -->
+  <section class="cv-metrics" aria-label="Indicateurs clés">
+    <article class="card cv-metric-card">
+      <span class="cv-metric-value">RBAC</span>
+      <span class="cv-metric-label">Principe du moindre privilège implémenté (Admin vs Utilisateur)</span>
+    </article>
+    <article class="card cv-metric-card">
+      <span class="cv-metric-value">CI/CD</span>
+      <span class="cv-metric-label">Tests auto, SAST (Bandit/Ruff), Audit &amp; DAST (OWASP ZAP)</span>
+    </article>
+    <article class="card cv-metric-card">
+      <span class="cv-metric-value">Cloud</span>
+      <span class="cv-metric-label">Django + PostgreSQL Neon + Vercel + HTTPS personnalisé</span>
+    </article>
+    <article class="card cv-metric-card">
+      <span class="cv-metric-value">100%</span>
+      <span class="cv-metric-label">CSP stricte, CSRF, sessions rotatives &amp; ORM sécurisé</span>
+    </article>
+  </section>
+
+  <!-- Main Grid: Skills + Interactive Timeline -->
+  <div class="cv-grid">
+    <!-- Left Column: Interactive Skills Filter -->
+    <section class="card cv-section" aria-labelledby="skills-title">
+      <div class="cv-section-header">
+        <div>
+          <p class="eyebrow">COMPÉTENCES TECHNIQUES</p>
+          <h2 id="skills-title">Stack &amp; Maîtrise</h2>
+        </div>
+      </div>
+
+      <div class="filter-bar" role="tablist" aria-label="Filtrer les compétences">
+        <button type="button" class="filter-pill is-active" data-skill-filter="all" role="tab" aria-selected="true">Toutes</button>
+        <button type="button" class="filter-pill" data-skill-filter="security" role="tab" aria-selected="false">Sécurité</button>
+        <button type="button" class="filter-pill" data-skill-filter="backend" role="tab" aria-selected="false">Backend &amp; Cloud</button>
+        <button type="button" class="filter-pill" data-skill-filter="frontend" role="tab" aria-selected="false">Frontend &amp; CI/CD</button>
+      </div>
+
+      <div class="skills-list" id="skills-list">
+        <div class="skill-item" data-category="security">
+          <div class="skill-head"><span>Sécurité Applicative (OWASP Top 10, CSP, CSRF, RBAC)</span><span class="skill-pct">90%</span></div>
+          <div class="skill-track"><div class="skill-bar" data-level="90"></div></div>
+        </div>
+        <div class="skill-item" data-category="security">
+          <div class="skill-head"><span>DevSecOps : Bandit, Ruff, pip-audit, Gitleaks, OWASP ZAP</span><span class="skill-pct">85%</span></div>
+          <div class="skill-track"><div class="skill-bar" data-level="85"></div></div>
+        </div>
+        <div class="skill-item" data-category="backend">
+          <div class="skill-head"><span>Python &amp; Django (ORM, Auth, Middleware, Migrations)</span><span class="skill-pct">90%</span></div>
+          <div class="skill-track"><div class="skill-bar" data-level="90"></div></div>
+        </div>
+        <div class="skill-item" data-category="backend">
+          <div class="skill-head"><span>PostgreSQL (Local &amp; Neon Serverless) / SQL</span><span class="skill-pct">85%</span></div>
+          <div class="skill-track"><div class="skill-bar" data-level="85"></div></div>
+        </div>
+        <div class="skill-item" data-category="backend">
+          <div class="skill-head"><span>Cloud &amp; DNS (Vercel, Docker, Namecheap, TLS/HTTPS)</span><span class="skill-pct">85%</span></div>
+          <div class="skill-track"><div class="skill-bar" data-level="85"></div></div>
+        </div>
+        <div class="skill-item" data-category="frontend">
+          <div class="skill-head"><span>HTML5, CSS3 Responsive &amp; JavaScript Vanilla (CSP-safe)</span><span class="skill-pct">85%</span></div>
+          <div class="skill-track"><div class="skill-bar" data-level="85"></div></div>
+        </div>
+        <div class="skill-item" data-category="frontend">
+          <div class="skill-head"><span>Git, GitHub &amp; Pipelines CI/CD (GitHub Actions)</span><span class="skill-pct">88%</span></div>
+          <div class="skill-track"><div class="skill-bar" data-level="88"></div></div>
+        </div>
+      </div>
+
+      <div class="cv-subblock">
+        <h3>Langues &amp; Qualités</h3>
+        <div class="tag-cloud">
+          <span class="tag">Français (Courant)</span>
+          <span class="tag">Anglais (Technique)</span>
+          <span class="tag">Rigueur sécurité</span>
+          <span class="tag">Résolution de problèmes</span>
+          <span class="tag">Travail collaboratif</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Interactive Tabs (Projects / Experience / Education) -->
+    <section class="card cv-section" aria-labelledby="journey-title">
+      <div class="cv-section-header">
+        <div>
+          <p class="eyebrow">PARCOURS INTERACTIF</p>
+          <h2 id="journey-title">Projets, Expériences &amp; Formation</h2>
+        </div>
+      </div>
+
+      <div class="tab-bar" role="tablist" aria-label="Sections du parcours">
+        <button type="button" class="tab-btn is-active" data-tab-target="panel-projects" role="tab" aria-selected="true">Projets Clés</button>
+        <button type="button" class="tab-btn" data-tab-target="panel-education" role="tab" aria-selected="false">Formation</button>
+        <button type="button" class="tab-btn" data-tab-target="panel-security" role="tab" aria-selected="false">Architecture Sécurité</button>
+      </div>
+
+      <!-- Tab 1: Projects -->
+      <div id="panel-projects" class="tab-panel is-active" role="tabpanel">
+        <article class="timeline-item">
+          <div class="timeline-head">
+            <div>
+              <h3>Incident Desk — Plateforme Sécurisée de Gestion d'Incidents</h3>
+              <p class="small muted">Projet Capstone Sécurité Applicative · 2026</p>
+            </div>
+            <button type="button" class="accordion-toggle" aria-expanded="true">Masquer</button>
+          </div>
+          <div class="accordion-body">
+            <ul>
+              <li>Développement backend <strong>Django</strong> + base de données <strong>PostgreSQL</strong> (local + cloud Neon).</li>
+              <li>Application du <strong>principe du moindre privilège (RBAC)</strong> : dissociation stricte Utilisateur simple vs Administrateur (suppression d'incident réservée aux admins, HTTP 403 sinon).</li>
+              <li>Déploiement continu sur <strong>Vercel</strong> avec domaine personnalisé HTTPS (<code>ndorijunior.site</code>) et pipeline <strong>CI/CD GitHub Actions</strong> intégrant tests, SAST (Bandit/Ruff), audit de dépendances et DAST (OWASP ZAP).</li>
+            </ul>
+            <div class="tag-cloud">
+              <span class="tag">Django</span><span class="tag">PostgreSQL</span><span class="tag">Vercel</span><span class="tag">GitHub Actions</span><span class="tag">OWASP ZAP</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="timeline-item">
+          <div class="timeline-head">
+            <div>
+              <h3>Durcissement &amp; Audit d'Applications Web (Lab SQLi &amp; XSS)</h3>
+              <p class="small muted">Sécurité Offensive &amp; Défensive · 2026</p>
+            </div>
+            <button type="button" class="accordion-toggle" aria-expanded="false">Détails</button>
+          </div>
+          <div class="accordion-body is-collapsed">
+            <ul>
+              <li>Identification et remédiation d'injections SQL via requêtes paramétrées et ORM Django.</li>
+              <li>Mise en place d'une Content Security Policy stricte (<code>script-src 'self'</code>), protection CSRF et cookies sécurisés <code>HttpOnly</code> / <code>SameSite</code>.</li>
+            </ul>
+            <div class="tag-cloud">
+              <span class="tag">SQLi Prevention</span><span class="tag">CSP</span><span class="tag">Bandit</span><span class="tag">Pytest / Unittest</span>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Tab 2: Education -->
+      <div id="panel-education" class="tab-panel" role="tabpanel" hidden>
+        <article class="timeline-item">
+          <div class="timeline-head">
+            <div>
+              <h3>Formation en Informatique &amp; Sécurité Applicative</h3>
+              <p class="small muted">2025 – 2026</p>
+            </div>
+          </div>
+          <p class="small">
+            Conception sécurisée d'applications web, modélisation des menaces (Threat Modeling), gestion des identités et des accès (IAM / Least Privilege), automatisation DevSecOps et déploiement cloud.
+          </p>
+        </article>
+        <article class="timeline-item">
+          <div class="timeline-head">
+            <div>
+              <h3>Auto-formation Cloud, Docker &amp; Bases de Données</h3>
+              <p class="small muted">2024 – 2026</p>
+            </div>
+          </div>
+          <p class="small">
+            Administration PostgreSQL, conteneurisation Docker Compose, gestion DNS/TLS (Namecheap &amp; Vercel) et bonnes pratiques Git.
+          </p>
+        </article>
+      </div>
+
+      <!-- Tab 3: Security Architecture -->
+      <div id="panel-security" class="tab-panel" role="tabpanel" hidden>
+        <div class="sec-matrix">
+          <h3>Matrice d'accès — Principe du moindre privilège</h3>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Action</th>
+                <th scope="col">Visiteur</th>
+                <th scope="col">Utilisateur simple</th>
+                <th scope="col">Administrateur</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Consulter le CV (Accueil)</td>
+                <td>✅ Oui</td>
+                <td>✅ Oui</td>
+                <td>✅ Oui</td>
+              </tr>
+              <tr>
+                <td>Créer / Voir ses propres incidents</td>
+                <td>❌ Non</td>
+                <td>✅ Oui</td>
+                <td>✅ Oui</td>
+              </tr>
+              <tr>
+                <td>Voir les incidents des autres</td>
+                <td>❌ Non</td>
+                <td>❌ 404</td>
+                <td>✅ Oui</td>
+              </tr>
+              <tr>
+                <td>Supprimer un incident</td>
+                <td>❌ Non</td>
+                <td>❌ 403 Bloqué</td>
+                <td>✅ Autorisé</td>
+              </tr>
+              <tr>
+                <td>Accéder à l'administration Django</td>
+                <td>❌ Non</td>
+                <td>❌ Refusé</td>
+                <td>✅ Autorisé</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

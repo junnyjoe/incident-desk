@@ -158,3 +158,55 @@ class SessionTests(TestCase):
         from django.contrib.sessions.models import Session
         self.assertFalse(Session.objects.filter(session_key=old).exists())
         self.assertNotIn("_auth_user_id", client.session)
+
+
+class RoleBasedAccessControlTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.simple_user = get_user_model().objects.create_user(
+            username="simple_reporter", password="test-password-only"
+        )
+        cls.admin_user = get_user_model().objects.create_user(
+            username="admin_operator", password="test-password-only", is_staff=True, is_superuser=True
+        )
+        cls.incident = Incident.objects.create(
+            title="RBAC verification incident",
+            description="Synthetic incident to verify least privilege deletion policy.",
+            created_by=cls.simple_user,
+        )
+
+    def test_home_cv_is_public_and_contains_navbar_login_form(self):
+        response = self.client.get(reverse("incidents:home"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Junior Joseph Olivier Ndori")
+        self.assertContains(response, 'class="nav-login-form"')
+
+    def test_anonymous_cannot_delete_incident(self):
+        url = reverse("incidents:delete", args=[self.incident.pk])
+        response = self.client.post(url)
+        self.assertRedirects(response, f"{reverse('login')}?next={url}", fetch_redirect_response=False)
+        self.assertTrue(Incident.objects.filter(pk=self.incident.pk).exists())
+
+    def test_simple_user_cannot_delete_even_own_incident(self):
+        self.client.force_login(self.simple_user)
+        url = reverse("incidents:delete", args=[self.incident.pk])
+        self.assertEqual(self.client.get(url).status_code, 403)
+        self.assertEqual(self.client.post(url).status_code, 403)
+        self.assertTrue(Incident.objects.filter(pk=self.incident.pk).exists())
+        detail = self.client.get(reverse("incidents:detail", args=[self.incident.pk]))
+        self.assertNotContains(detail, "Delete incident")
+
+    def test_admin_can_view_all_and_delete_incident_with_csrf(self):
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(self.admin_user)
+        list_resp = client.get(reverse("incidents:list"))
+        self.assertContains(list_resp, "RBAC verification incident")
+
+        delete_url = reverse("incidents:delete", args=[self.incident.pk])
+        self.assertEqual(client.post(delete_url).status_code, 403)
+        confirm_resp = client.get(delete_url)
+        self.assertEqual(confirm_resp.status_code, 200)
+        token = client.cookies["incidentdesk_csrf"].value
+        del_resp = client.post(delete_url, {"csrfmiddlewaretoken": token})
+        self.assertRedirects(del_resp, reverse("incidents:list"))
+        self.assertFalse(Incident.objects.filter(pk=self.incident.pk).exists())

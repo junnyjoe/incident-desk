@@ -1,9 +1,17 @@
-name: starter-tests
-on: [push, pull_request, workflow_dispatch]
+name: ci-cd-devsecops
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
 permissions:
   contents: read
+
 jobs:
   tests:
+    name: Unit & Security Tests (SQLite)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -15,7 +23,9 @@ jobs:
       - run: python -m pip install -r requirements.txt
       - run: python manage.py makemigrations --check --dry-run --settings=config.settings.test
       - run: python manage.py test --settings=config.settings.test
+
   postgres:
+    name: Integration Tests (PostgreSQL 17)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     services:
@@ -41,3 +51,93 @@ jobs:
       - run: python -m pip install -r requirements.txt
       - run: python manage.py migrate --noinput --settings=config.settings.ci
       - run: python manage.py test --settings=config.settings.ci
+
+  sast-and-lint:
+    name: SAST (Bandit & Ruff)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install bandit ruff
+      - name: Run Ruff lint & security checks
+        run: ruff check config incidents --select E,F,S --ignore E501,S105,S106
+      - name: Run Bandit SAST scan (Medium/High severity gate)
+        run: bandit -r config incidents -ll -x incidents/tests
+
+  dependency-and-secret-scan:
+    name: Dependency Audit & Secret Scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+      - name: Audit Python dependencies (pip-audit)
+        run: |
+          python -m pip install pip-audit
+          pip-audit -r requirements.txt
+      - name: Secret scanning (Gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  dast-zap:
+    name: DAST (OWASP ZAP Baseline)
+    needs: [tests, sast-and-lint]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Start isolated Django app for DAST
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.local
+          DATABASE_URL: sqlite:///dast_ci.sqlite3
+          DJANGO_SECRET_KEY: ci-dast-ephemeral-secret-key-not-for-production-use-only-12345
+        run: |
+          python manage.py migrate --noinput
+          python manage.py runserver 0.0.0.0:8000 --noreload &
+          for i in $(seq 1 20); do
+            if curl -sf http://127.0.0.1:8000/ > /dev/null; then
+              echo "App ready for ZAP scan"
+              break
+            fi
+            sleep 1
+          done
+      - name: Run OWASP ZAP Baseline Scan
+        uses: zaproxy/action-baseline@v0.14.0
+        with:
+          target: 'http://127.0.0.1:8000'
+          fail_action: false
+          cmd_options: '-a'
+
+  deploy-gate:
+    name: Production Deploy Security Check
+    needs: [tests, postgres, sast-and-lint, dependency-and-secret-scan]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Django production security check
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.production
+          DJANGO_SECRET_KEY: ci-deploy-check-ephemeral-secret-key-at-least-50-chars-long-9999
+          DATABASE_URL: postgresql://ci:ci@127.0.0.1:5432/ci
+          DJANGO_ALLOWED_HOSTS: www.ndorijunior.site,ndorijunior.site
+          DJANGO_CSRF_TRUSTED_ORIGINS: https://www.ndorijunior.site,https://ndorijunior.site
+        run: python manage.py check --deploy

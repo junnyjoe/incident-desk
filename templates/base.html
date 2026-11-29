@@ -1,9 +1,69 @@
 {% load static %}<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}Incident Desk{% endblock %}</title><link rel="stylesheet" href="{% static 'css/app.css' %}"></head>
-<body><a class="skip-link" href="#main">Skip to content</a>
-<header class="site-header"><div class="header-inner"><a class="brand" href="{% url 'incidents:list' %}"><span class="brand-mark" aria-hidden="true">i.</span> Incident Desk</a>
-<div class="account-nav">{% if user.is_authenticated %}<span class="identity">{{ user.get_username }}</span>
-<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="button-quiet" type="submit">Log out <span aria-hidden="true">↗</span></button></form>{% else %}<span class="course-label">APPLICATION SECURITY / STARTER 01</span>{% endif %}</div></div></header>
-<main id="main" class="page-shell">{% if messages %}<div class="messages" role="status">{% for message in messages %}<p>{{ message }}</p>{% endfor %}</div>{% endif %}{% block content %}{% endblock %}</main>
-<footer class="site-footer"><span>Incident Desk</span><span>Course workspace · Synthetic data only</span></footer></body></html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Incident Desk · Junior Ndori{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <script src="{% static 'js/app.js' %}" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Aller au contenu</a>
+<header class="site-header">
+  <div class="header-inner">
+    <div class="header-left">
+      <a class="brand" href="{% url 'incidents:home' %}">
+        <span class="brand-mark" aria-hidden="true">i.</span>
+        <span>Incident Desk</span>
+      </a>
+      <nav class="primary-nav" aria-label="Navigation principale">
+        <a class="nav-link{% if request.resolver_match.url_name == 'home' %} is-active{% endif %}" href="{% url 'incidents:home' %}">CV &amp; Profil</a>
+        <a class="nav-link{% if request.resolver_match.url_name == 'list' or request.resolver_match.url_name == 'detail' or request.resolver_match.url_name == 'create' %} is-active{% endif %}" href="{% url 'incidents:list' %}">Incidents</a>
+        {% if user.is_authenticated and user.is_staff %}
+        <a class="nav-link" href="/admin/">Admin</a>
+        {% endif %}
+      </nav>
+    </div>
+
+    <div class="account-nav">
+      <button type="button" id="theme-toggle" class="icon-button" aria-label="Basculer le thème clair/sombre" title="Thème clair / sombre">◐</button>
+      {% if user.is_authenticated %}
+        <span class="identity">
+          {{ user.get_username }}
+          {% if user.is_staff or user.is_superuser %}
+            <span class="role-badge role-admin">Admin</span>
+          {% else %}
+            <span class="role-badge role-user">Utilisateur</span>
+          {% endif %}
+        </span>
+        <form method="post" action="{% url 'logout' %}">
+          {% csrf_token %}
+          <button class="button-quiet" type="submit">Log out <span aria-hidden="true">↗</span></button>
+        </form>
+      {% else %}
+        <form method="post" action="{% url 'login' %}" class="nav-login-form" aria-label="Connexion rapide">
+          {% csrf_token %}
+          <input type="text" name="username" placeholder="Identifiant" autocomplete="username" required aria-label="Identifiant">
+          <input type="password" name="password" placeholder="Mot de passe" autocomplete="current-password" required aria-label="Mot de passe">
+          <button class="button-primary button-compact" type="submit">Connexion</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+</header>
+
+<main id="main" class="page-shell">
+  {% if messages %}
+    <div class="messages" role="status">
+      {% for message in messages %}<p>{{ message }}</p>{% endfor %}
+    </div>
+  {% endif %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="site-footer">
+  <span>Incident Desk · Junior Joseph Olivier Ndori</span>
+  <span>Application Security · Least Privilege &amp; CI/CD · ndorijunior.site</span>
+</footer>
+</body>
+</html>
