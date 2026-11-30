@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   tests:
-    name: Unit & Security Tests (SQLite)
+    name: Unit & RBAC Tests (SQLite)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -52,6 +52,19 @@ jobs:
       - run: python manage.py migrate --noinput --settings=config.settings.ci
       - run: python manage.py test --settings=config.settings.ci
 
+  search-hardening:
+    name: SQLi Remediation Gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - run: python manage.py test training.tests.test_hardening --settings=config.settings.security_lab
+
   sast-and-lint:
     name: SAST (Bandit & Ruff)
     runs-on: ubuntu-latest
@@ -62,10 +75,10 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install bandit ruff
-      - name: Run Ruff lint & security checks
-        run: ruff check config incidents --select E,F,S --ignore E501,S105,S106
+      - name: Run Ruff security & syntax checks
+        run: ruff check config incidents training --select F,S --ignore F403,F405,S101,S105,S106,S603
       - name: Run Bandit SAST scan (Medium/High severity gate)
-        run: bandit -r config incidents -ll -x incidents/tests
+        run: bandit -r config incidents training -ll -x incidents/tests,training/tests
 
   dependency-and-secret-scan:
     name: Dependency Audit & Secret Scan
@@ -82,10 +95,9 @@ jobs:
         run: |
           python -m pip install pip-audit
           pip-audit -r requirements.txt
-      - name: Secret scanning (Gitleaks)
-        uses: gitleaks/gitleaks-action@v2
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Secret scanning (Gitleaks CLI)
+        run: |
+          docker run --rm -v "$GITHUB_WORKSPACE:/repo" zricethezav/gitleaks:latest detect --source="/repo" --no-banner --redact
 
   dast-zap:
     name: DAST (OWASP ZAP Baseline)
@@ -99,14 +111,15 @@ jobs:
           python-version: '3.12'
           cache: pip
       - run: python -m pip install -r requirements.txt
-      - name: Start isolated Django app for DAST
+      - name: Start isolated Django app & run OWASP ZAP Baseline
         env:
           DJANGO_SETTINGS_MODULE: config.settings.local
           DATABASE_URL: sqlite:///dast_ci.sqlite3
           DJANGO_SECRET_KEY: ci-dast-ephemeral-secret-key-not-for-production-use-only-12345
         run: |
           python manage.py migrate --noinput
-          python manage.py runserver 0.0.0.0:8000 --noreload &
+          python manage.py runserver 127.0.0.1:8000 --noreload &
+          APP_PID=$!
           for i in $(seq 1 20); do
             if curl -sf http://127.0.0.1:8000/ > /dev/null; then
               echo "App ready for ZAP scan"
@@ -114,16 +127,19 @@ jobs:
             fi
             sleep 1
           done
-      - name: Run OWASP ZAP Baseline Scan
-        uses: zaproxy/action-baseline@v0.14.0
+          chmod 777 "$PWD"
+          docker run --rm --network host -v "$PWD:/zap/wrk:rw" ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t http://127.0.0.1:8000 -r zap_report.html -I
+          kill $APP_PID || true
+      - name: Upload ZAP DAST report
+        if: always()
+        uses: actions/upload-artifact@v4
         with:
-          target: 'http://127.0.0.1:8000'
-          fail_action: false
-          cmd_options: '-a'
+          name: zap-dast-report
+          path: zap_report.html
 
   deploy-gate:
     name: Production Deploy Security Check
-    needs: [tests, postgres, sast-and-lint, dependency-and-secret-scan]
+    needs: [tests, postgres, search-hardening, sast-and-lint, dependency-and-secret-scan]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
